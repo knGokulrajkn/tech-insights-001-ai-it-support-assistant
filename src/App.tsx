@@ -1,122 +1,77 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { Header } from './components/layout/Header';
+import { OverviewPage } from './pages/OverviewPage';
+import { MobileNav } from './components/layout/MobileNav';
+import {
+  Sidebar,
+  type DashboardPage,
+} from './components/layout/Sidebar';
+
+const pageCopy: Record<
+  DashboardPage,
+  { title: string; description: string; message: string }
+> = {
+  overview: {
+    title: 'Overview',
+    description: 'Monitor simulated support activity and review recommendations.',
+    message: 'Session metrics, sample scenarios, and recent activity will appear here.',
+  },
+  'new-issue': {
+    title: 'New issue',
+    description: 'Create an example support request for the local simulation.',
+    message: 'The issue form will be added after the workspace layout is in place.',
+  },
+  'knowledge-base': {
+    title: 'Knowledge base',
+    description: 'Check troubleshooting guidance against reliable sources.',
+    message: 'Verified educational guides will appear here.',
+  },
+  about: {
+    title: 'About',
+    description: 'Learn how this demonstration works and what it does not do.',
+    message: 'The project overview and simulation details will appear here.',
+  },
+};
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activePage, setActivePage] = useState<DashboardPage>('overview');
+  const currentPage = pageCopy[activePage];
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="flex min-h-screen bg-canvas">
+      <Sidebar activePage={activePage} onNavigate={setActivePage} />
 
-      <div className="ticks"></div>
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
+          <MobileNav activePage={activePage} onNavigate={setActivePage} />
+          <Header
+            title={currentPage.title}
+            description={currentPage.description}
+          />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {activePage === 'overview' ? (
+  <OverviewPage onStartIssue={() => setActivePage('new-issue')} />
+) : (
+  <section
+    aria-labelledby="workspace-preview-title"
+    className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+  >
+    <p className="text-sm font-semibold text-brand-800">Workspace preview</p>
+    <h2
+      id="workspace-preview-title"
+      className="mt-2 text-xl font-semibold text-ink"
+    >
+      {currentPage.title} is taking shape
+    </h2>
+    <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+      {currentPage.message}
+    </p>
+  </section>
+)}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
